@@ -1,0 +1,19 @@
+{
+  "name": "SCP BiblioteX",
+  "short_name": "BiblioteX",
+  "description": "Личная офлайн-библиотека объектов SCP",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
