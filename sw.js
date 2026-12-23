@@ -1,5 +1,5 @@
 
-const CACHE = 'scp-bibliotex-v4';
+const CACHE = 'scp-bibliotex-v5';
 
 const CORE = [
   './',
@@ -22,7 +22,7 @@ self.addEventListener('activate', event => {
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => key !== CACHE)
+            .filter(key => key.startsWith('scp-bibliotex-') && key !== CACHE)
             .map(key => caches.delete(key))
         )
       )
@@ -34,8 +34,33 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-
   if (url.origin !== location.origin) return;
+
+  const isMainPage =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/');
+
+  if (isMainPage) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache =>
+              cache.put(event.request, copy)
+            );
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(event.request).then(cached =>
+            cached || caches.match('./index.html')
+          )
+        )
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then(cached =>
@@ -46,9 +71,8 @@ self.addEventListener('fetch', event => {
             cache.put(event.request, copy)
           );
         }
-
         return response;
-      }).catch(() => caches.match('./index.html'))
+      })
     )
   );
 });
