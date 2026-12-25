@@ -1,5 +1,5 @@
 
-const CACHE = 'scp-bibliotex-v6';
+const CACHE = 'scp-bibliotex-v7';
 
 const CORE = [
   './',
